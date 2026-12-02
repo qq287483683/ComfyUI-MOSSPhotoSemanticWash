@@ -1,0 +1,21 @@
+[project]
+name = "comfyui-mossphotosemanticwash"
+version = "0.1.0"
+description = "Krea2 Moodboard ported for MOSS / Qwen-Image 2.1 text encoders: reference image becomes vision tokens in the same sequence as the prompt (portrait oriented)."
+license = { text = "MIT" }
+readme = "README.en.md"
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["comfyui", "moss", "qwen-image", "semantic", "vision", "portrait"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[tool.comfy]
+# 上架 ComfyUI Registry 时填自己的 PublisherId（https://registry.comfy.org 注册后获得）
+PublisherId = "qq287483683"
+DisplayName = "PhotoSemanticWash (MOSS portrait edition)"
+Icon = ""
+Repository = "https://github.com/qq287483683/ComfyUI-MOSSPhotoSemanticWash"
