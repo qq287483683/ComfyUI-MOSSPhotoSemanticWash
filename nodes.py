@@ -25,6 +25,11 @@ SUBJECT_DIRECTIVE = (
     " composition, while the text description controls the style, medium and"
     " look. "
 )
+BOTH_DIRECTIVE = (
+    " Use the reference image as a combined guide: keep its subject, pose and"
+    " composition, and also adopt its palette, lighting, texture and overall"
+    " look. "
+)
 
 CROP_ORDERS = {
     2: (2, 0, 3, 1),
@@ -94,12 +99,15 @@ def _mix(cond, start, total, strength, extract):
     span = out[:, start:start + total]
     mu = span.mean(dim=1, keepdim=True)
     sigma = span.std(dim=1, keepdim=True) + 1e-6
+    style_t = torch.cat([mu, mu + sigma, mu - sigma], dim=1)
+    style_t = style_t[:, torch.arange(total, device=span.device) % 3]
+    subject_t = (span - mu) / sigma
     if extract == "subject":
-        target = (span - mu) / sigma
-    else:
-        stats = torch.cat([mu, mu + sigma, mu - sigma], dim=1)
-        idx = torch.arange(total, device=span.device) % 3
-        target = stats[:, idx]
+        target = subject_t
+    elif extract == "style":
+        target = style_t
+    else:  # both：构图与风格各取一半
+        target = 0.5 * subject_t + 0.5 * style_t
     out[:, start:start + total] = strength * span + (1.0 - strength) * target
     return out
 
@@ -119,8 +127,8 @@ class PhotoSemanticWash:
             },
             "optional": {
                 "image": ("IMAGE", {"tooltip": "参考图；不接就是纯文本编码"}),
-                "extract": (["subject", "style"], {"default": "subject",
-                                                   "tooltip": "subject 保人物与构图；style 只取色调/光线/质地"}),
+                "extract": (["subject", "style", "both"], {"default": "subject",
+                                                            "tooltip": "subject 保人物与构图；style 只取色调/光线/质地；both 两个都要（构图+风格，低 strength 时各取一半）"}),
                 "position": (["before", "after"], {"default": "before",
                                                    "tooltip": "视觉 token 放在提示词前或后；after 更不容易泄漏内容"}),
                 "style_directive": ("BOOLEAN", {"default": True,
@@ -164,7 +172,9 @@ class PhotoSemanticWash:
 
         directive = ""
         if style_directive:
-            directive = SUBJECT_DIRECTIVE if extract == "subject" else STYLE_DIRECTIVE
+            directive = {"subject": SUBJECT_DIRECTIVE,
+                         "style": STYLE_DIRECTIVE,
+                         "both": BOTH_DIRECTIVE}.get(extract, SUBJECT_DIRECTIVE)
 
         vision_prompt = VISION_BLOCK * len(images_vl)
         text = (vision_prompt + directive + prompt) if position == "before" else (prompt + directive + vision_prompt)

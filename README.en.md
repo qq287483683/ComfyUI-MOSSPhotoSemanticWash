@@ -34,12 +34,23 @@ magnitudes (per-token RMSNorms would erase scaling anyway).
 | `strength` | `1.0` | 1.0 = full reference; lower = same person, cleaner look |
 | `vision_px` | `1536` | longest side fed to the vision tower; `0` disables resize; max 4096 |
 | `image` | — | reference; leave unconnected for a plain text encode |
-| `extract` | `subject` | `subject` keeps subject + composition; `style` keeps palette/light/texture |
+| `extract` | `subject` | `subject` keeps subject + composition; `style` keeps palette/light/texture only; `both` keeps both |
 | `position` | `before` | vision tokens before or after the prompt; `after` leaks less content |
 | `style_directive` | `true` | inject the "use this image as a subject/style guide" sentence |
 | `reference_processing` | `full` | `2x2 crops` / `4x4 tiles` cut the image into shuffled tiles — kills composition, intended for texture transfer |
 
 Compared to Krea2 there is no `indirect` (delete vision rows, style-only mode) and no `image2`.
+
+### Which `extract` to pick
+
+| Mode | Directive | Target when `strength` < 1 |
+|---|---|---|
+| `subject` | subject guide: copy the subject and composition, text owns the style | per-row whitening (keeps structure, drops global tone) |
+| `style` | style guide: keep palette/light/texture, text owns the subject | collapse to `mu` / `mu±sigma` |
+| `both` | combined guide: keep subject, composition, palette and light | 50/50 of the two above |
+
+At the default `strength = 1.0` all three modes are identical — the difference only shows up
+in *what information you give up* when you lower it.
 
 ## vision_px matters more than sampler settings
 

@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-mossphotosemanticwash"
-version = "0.1.0"
+version = "0.2.0"
 description = "Krea2 Moodboard ported for MOSS / Qwen-Image 2.1 text encoders: reference image becomes vision tokens in the same sequence as the prompt (portrait oriented)."
 license = { text = "MIT" }
 readme = "README.en.md"

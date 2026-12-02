@@ -31,7 +31,7 @@
 | `strength` | `1.0` | 1.0 完整保真；调低往均值收缩，做“同一个人但更精致” |
 | `vision_px` | `1536` | 送进视觉塔的长边上限，`0` = 不缩放，上限 4096 |
 | `image` | — | 参考图；不接就是纯文本编码 |
-| `extract` | `subject` | `subject` 保人物与构图；`style` 只取色调/光线/质地 |
+| `extract`（subject / style / both） | `subject` | `subject` 保人物与构图；`style` 只取色调/光线/质地；`both` 两个都要 |
 | `position` | `before` | 视觉 token 在提示词之前或之后；`after` 更不容易泄漏内容 |
 | `style_directive` | `true` | 是否插入“把图当主体/风格参考”的英文指令句 |
 | `reference_processing` | `full` | `2x2 crops` / `4x4 tiles` 会把整图切块并乱序重排——人像会掉构图，别用 |
@@ -82,3 +82,13 @@ DF_Text_Box / 任意提示词 ────────┘
 ## License
 
 MIT
+
+### `extract` 三档怎么选
+
+| 档位 | 指令句 | `strength` < 1 时的目标 |
+|---|---|---|
+| `subject` | 当**主体参考**：人物和构图照搬，风格由文字决定 | 行内去均值除标准差（保结构，抹掉整体色调统计） |
+| `style` | 当**风格参考**：取色调/光线/质地，主体由文字决定 | 收缩到 `mu` / `mu±sigma`（只剩统计特征） |
+| `both` | 当**综合参考**：构图、人物、色调、光线全要 | 上面两者各取 50% |
+
+`strength` 默认 `1.0`，此时三档完全等价——指令句之外的差别只在"降 strength 时丢什么"。
